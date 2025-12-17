@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: header}"></head>
+<body>
+    <nav th:replace="~{layout :: navbar}"></nav>
+    <div class="container">
+        <h2 class="mb-4" style="color: var(--primary);">My Project</h2>
+
+        <div th:if="${project == null}" class="card border-warning">
+            <div class="card-body text-center">
+                <i class="fas fa-exclamation-circle text-warning fa-3x mb-3"></i>
+                <h3>No Project Submitted</h3>
+                <p>You haven't submitted a project yet. Please submit your subject for validation.</p>
+                <a th:href="@{/projects/submit}" class="btn btn-primary mt-2">Submit Project</a>
+            </div>
+        </div>
+
+        <div th:if="${project != null}">
+            <div class="card mb-4">
+                <div class="card-header flex justify-between">
+                    <span th:text="${project.title}">Project Title</span>
+                    <span class="badge" 
+                          th:classappend="${project.status.name() == 'VALIDATED' ? 'badge-success' : (project.status.name() == 'REJECTED' ? 'badge-danger' : 'badge-warning')}"
+                          th:text="${project.status}">STATUS</span>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label class="text-muted">Description</label>
+                        <p th:text="${project.description}">Project description...</p>
+                    </div>
+                    
+                    <div class="flex" style="gap: 2rem;">
+                        <div style="flex: 1;">
+                            <label class="text-muted">Technologies</label>
+                            <p><i class="fas fa-code"></i> <span th:text="${project.technologies}">Java, Spring</span></p>
+                        </div>
+                        <div style="flex: 1;">
+                            <label class="text-muted">Company</label>
+                            <p><i class="fas fa-building"></i> <span th:text="${project.company != null ? project.company.name : 'University Project'}">Company Name</span></p>
+                        </div>
+                    </div>
+
+                    <hr style="border-top: 1px solid var(--border); margin: 1.5rem 0;">
+
+                    <div class="flex" style="gap: 2rem;">
+                        <div style="flex: 1;">
+                            <label class="text-muted">Supervisor</label>
+                            <p>
+                                <i class="fas fa-user-tie"></i> 
+                                <span th:text="${project.supervisor != null ? project.supervisor.firstName + ' ' + project.supervisor.lastName : 'Not assigned yet'}">Supervisor Name</span>
+                            </p>
+                        </div>
+                        <div style="flex: 1;" th:if="${project.grade != null}">
+                            <label class="text-muted">Grade</label>
+                            <p class="text-primary font-weight-bold" style="font-size: 1.25rem;">
+                                <i class="fas fa-star"></i> <span th:text="${project.grade} + '/20'">15/20</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header flex justify-between">
+                    <span><i class="fas fa-file-alt"></i> Deliverables</span>
+                    <a th:href="@{/student/upload-deliverable}" class="btn btn-primary btn-sm" th:if="${project.status.name() == 'VALIDATED'}">
+                        <i class="fas fa-upload"></i> Upload New
+                    </a>
+                </div>
+                <div class="card-body">
+                    <table class="table" th:if="${!project.deliverables.empty}">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>File Name</th>
+                                <th>Description</th>
+                                <th>Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="d : ${project.deliverables}">
+                                <td th:text="${d.type}">Report</td>
+                                <td th:text="${d.fileName}">file.pdf</td>
+                                <td th:text="${d.description}">Draft</td>
+                                <td th:text="${#temporals.format(d.uploadDate, 'dd-MM-yyyy HH:mm')}">Date</td>
+                                <td>
+                                    <!-- Download link would go here -->
+                                    <button class="btn btn-outline btn-sm"><i class="fas fa-download"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div th:if="${project.deliverables.empty}" class="text-center py-4 text-muted">
+                        <i class="fas fa-folder-open fa-2x mb-2"></i>
+                        <p>No deliverables uploaded yet.</p>
+                    </div>
+                    <div th:if="${project.status.name() != 'VALIDATED'}" class="alert alert-warning mt-3">
+                        <i class="fas fa-lock"></i> Uploads are locked until your project is validated.
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mt-4" th:if="${project.defense != null}">
+                <div class="card-header"><i class="fas fa-calendar-check"></i> Defense Schedule</div>
+                <div class="card-body">
+                    <div class="flex justify-between">
+                        <div>
+                            <label class="text-muted">Date & Time</label>
+                            <p class="font-weight-bold"><i class="far fa-clock"></i> <span th:text="${#temporals.format(project.defense.defenseDate, 'dd-MM-yyyy HH:mm')}">Date</span></p>
+                        </div>
+                        <div>
+                            <label class="text-muted">Location</label>
+                            <p><i class="fas fa-map-marker-alt"></i> <span th:text="${project.defense.location}">Room 101</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

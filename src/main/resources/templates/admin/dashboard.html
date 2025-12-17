@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: header}"></head>
+<body>
+    <nav th:replace="~{layout :: navbar}"></nav>
+    <div class="container">
+        <h1 class="mb-4">Admin Dashboard</h1>
+
+        <div class="row">
+            <!-- Stats Cards -->
+            <div class="col-md-3 mb-4">
+                <div class="card bg-primary text-white h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-uppercase mb-1">Total Users</h6>
+                                <h2 class="mb-0" th:text="${totalUsers}">150</h2>
+                            </div>
+                            <i class="fas fa-users fa-2x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card bg-success text-white h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-uppercase mb-1">Active Projects</h6>
+                                <h2 class="mb-0" th:text="${activeProjects}">45</h2>
+                            </div>
+                            <i class="fas fa-project-diagram fa-2x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card bg-warning text-white h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-uppercase mb-1">Pending Validations</h6>
+                                <h2 class="mb-0" th:text="${pendingValidations}">12</h2>
+                            </div>
+                            <i class="fas fa-clock fa-2x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card bg-danger text-white h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-uppercase mb-1">Defenses Scheduled</h6>
+                                <h2 class="mb-0" th:text="${scheduledDefenses}">8</h2>
+                            </div>
+                            <i class="fas fa-calendar-alt fa-2x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Quick Actions -->
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h5><i class="fas fa-bolt"></i> Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a th:href="@{/admin/users/create}" class="btn btn-outline-primary btn-block mb-2" style="display: block; width: 100%; text-align: left;">
+                                <i class="fas fa-user-plus"></i> Create User
+                            </a>
+                            <a th:href="@{/admin/schedule-defense}" class="btn btn-outline-primary btn-block mb-2" style="display: block; width: 100%; text-align: left;">
+                                <i class="fas fa-calendar-plus"></i> Schedule Defense
+                            </a>
+                            <a th:href="@{/admin/messages/compose}" class="btn btn-outline-primary btn-block mb-2" style="display: block; width: 100%; text-align: left;">
+                                <i class="fas fa-envelope"></i> Send Message / Schedule Meeting
+                            </a>
+                            <a th:href="@{/admin/reports}" class="btn btn-outline-primary btn-block mb-2" style="display: block; width: 100%; text-align: left;">
+                                <i class="fas fa-file-export"></i> Generate Reports
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="col-md-8 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h5><i class="fas fa-chart-bar"></i> Project Status Overview</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="projectStatusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        /*[[${projectStats}]]*/
+        var stats = [[${projectStats}]];
+        
+        var ctx = document.getElementById('projectStatusChart').getContext('2d');
+        var myChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(stats),
+                datasets: [{
+                    label: '# of Projects',
+                    data: Object.values(stats),
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.2)',
+                        'rgba(54, 162, 235, 0.2)',
+                        'rgba(255, 206, 86, 0.2)',
+                        'rgba(75, 192, 192, 0.2)',
+                        'rgba(153, 102, 255, 0.2)',
+                        'rgba(255, 159, 64, 0.2)'
+                    ],
+                    borderColor: [
+                        'rgba(255, 99, 132, 1)',
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(255, 206, 86, 1)',
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(153, 102, 255, 1)',
+                        'rgba(255, 159, 64, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: header}"></head>
+<body>
+    <nav th:replace="~{layout :: navbar}"></nav>
+    <div class="container">
+        <h1 class="mb-4">Search Projects</h1>
+        
+        <!-- Search Filters -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="fas fa-filter"></i> Filters
+            </div>
+            <div class="card-body">
+                <form th:action="@{/projects/search}" method="get">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label>Keyword</label>
+                            <input type="text" name="keyword" class="form-control" th:value="${keyword}" placeholder="Title or technology...">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Status</label>
+                            <select name="status" class="form-control">
+                                <option value="">All Statuses</option>
+                                <option th:each="s : ${statuses}" 
+                                        th:value="${s}" 
+                                        th:text="${s.displayName}"
+                                        th:selected="${s == status}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Company ID (Optional)</label>
+                            <input type="number" name="companyId" class="form-control" th:value="${companyId}" placeholder="ID">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label>Due After</label>
+                            <input type="datetime-local" name="startDate" class="form-control" th:value="${startDate}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Due Before</label>
+                            <input type="datetime-local" name="endDate" class="form-control" th:value="${endDate}">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Search</button>
+                    <a th:href="@{/projects/search}" class="btn btn-outline">Reset</a>
+                </form>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-list"></i> Results
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>
+                                    <a th:href="@{/projects/search(keyword=${keyword}, status=${status}, companyId=${companyId}, supervisorId=${supervisorId}, startDate=${startDate}, endDate=${endDate}, page=${currentPage}, sortBy='title', direction=${sortBy == 'title' && direction == 'asc' ? 'desc' : 'asc'})}">
+                                        Title <i th:if="${sortBy == 'title'}" th:class="${direction == 'asc' ? 'fas fa-sort-up' : 'fas fa-sort-down'}"></i>
+                                    </a>
+                                </th>
+                                <th>Student</th>
+                                <th>Company</th>
+                                <th>Status</th>
+                                <th>
+                                    <a th:href="@{/projects/search(keyword=${keyword}, status=${status}, companyId=${companyId}, supervisorId=${supervisorId}, startDate=${startDate}, endDate=${endDate}, page=${currentPage}, sortBy='deadline', direction=${sortBy == 'deadline' && direction == 'asc' ? 'desc' : 'asc'})}">
+                                        Deadline <i th:if="${sortBy == 'deadline'}" th:class="${direction == 'asc' ? 'fas fa-sort-up' : 'fas fa-sort-down'}"></i>
+                                    </a>
+                                </th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${projects.empty}">
+                                <td colspan="6" class="text-center text-muted py-4">No projects found.</td>
+                            </tr>
+                            <tr th:each="project : ${projects}">
+                                <td th:text="${project.title}">Title</td>
+                                <td th:text="${project.student != null ? project.student.firstName + ' ' + project.student.lastName : 'N/A'}">Student</td>
+                                <td th:text="${project.company != null ? project.company.name : 'N/A'}">Company</td>
+                                <td>
+                                    <span class="badge" 
+                                          th:classappend="${project.status.name() == 'VALIDATED' ? 'badge-success' : (project.status.name() == 'REJECTED' ? 'badge-danger' : 'badge-warning')}"
+                                          th:text="${project.status.displayName}">STATUS</span>
+                                </td>
+                                <td th:text="${project.deadline != null ? #temporals.format(project.deadline, 'dd/MM/yyyy') : '-'}">Date</td>
+                                <td>
+                                    <a th:href="@{'/projects/' + ${project.id}}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i> View
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Pagination -->
+        <div th:if="${projects.totalPages > 1}" class="mt-4" style="display: flex; justify-content: center;">
+            <nav>
+                <ul class="pagination" style="display: flex; gap: 0.5rem; list-style: none;">
+                    <li th:class="${projects.first ? 'disabled' : ''}">
+                        <a th:href="@{/projects/search(page=${projects.number - 1}, keyword=${keyword}, status=${status})}" class="btn btn-sm btn-outline">&laquo; Prev</a>
+                    </li>
+                    <li th:each="i : ${#numbers.sequence(0, projects.totalPages - 1)}">
+                        <a th:href="@{/projects/search(page=${i}, keyword=${keyword}, status=${status})}" 
+                           th:class="${projects.number == i ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-outline'}"
+                           th:text="${i + 1}">1</a>
+                    </li>
+                    <li th:class="${projects.last ? 'disabled' : ''}">
+                        <a th:href="@{/projects/search(page=${projects.number + 1}, keyword=${keyword}, status=${status})}" class="btn btn-sm btn-outline">Next &raquo;</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: header}"></head>
+<body>
+    <nav th:replace="~{layout :: navbar}"></nav>
+    <div class="container">
+        <h1 class="mb-4"><i class="fas fa-file-export"></i> Reports</h1>
+
+        <div class="row">
+            <div class="col-md-6 offset-md-3">
+                <div class="card">
+                    <div class="card-body">
+                        <form th:action="@{/admin/reports/generate}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            
+                            <div class="form-group">
+                                <label for="reportType">Report Type</label>
+                                <select id="reportType" name="type" class="form-control">
+                                    <option value="projects_status">Projects Status Summary</option>
+                                    <option value="students_list">Students List</option>
+                                    <option value="defenses_schedule">Defenses Schedule</option>
+                                    <option value="grades">Grades Report</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Date Range</label>
+                                <div class="d-flex" style="gap: 10px;">
+                                    <input type="date" name="startDate" class="form-control">
+                                    <span class="align-self-center">to</span>
+                                    <input type="date" name="endDate" class="form-control">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Format</label>
+                                <div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="format" id="pdf" value="pdf" checked>
+                                        <label class="form-check-label" for="pdf"><i class="fas fa-file-pdf text-danger"></i> PDF</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="format" id="csv" value="csv">
+                                        <label class="form-check-label" for="csv"><i class="fas fa-file-csv text-success"></i> CSV</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block mt-4">
+                                <i class="fas fa-download"></i> Generate & Download
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

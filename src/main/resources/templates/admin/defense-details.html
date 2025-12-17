@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: header}"></head>
+<body>
+    <nav th:replace="~{layout :: navbar}"></nav>
+    <div class="container">
+        <div class="card" style="max-width: 800px; margin: 0 auto;">
+            <div class="card-header flex justify-between align-items-center">
+                <span>Defense Details</span>
+                <div>
+                    <a href="#" class="btn btn-primary btn-sm"><i class="fas fa-edit"></i> Edit</a>
+                    <button class="btn btn-danger btn-sm"><i class="fas fa-trash"></i> Cancel</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="flex justify-between mb-4">
+                    <div>
+                        <label class="text-muted">Project</label>
+                        <h4 th:text="${defense.project.title}">Project Title</h4>
+                        <p class="text-muted" th:text="${defense.project.student.firstName + ' ' + defense.project.student.lastName}">Student Name</p>
+                    </div>
+                    <div>
+                        <span class="badge badge-success">Scheduled</span>
+                    </div>
+                </div>
+
+                <hr style="margin: 1.5rem 0; border-top: 1px solid var(--border);">
+
+                <div class="flex justify-between mb-4">
+                    <div style="flex: 1;">
+                        <label class="text-muted">Date & Time</label>
+                        <p class="font-weight-bold" style="font-size: 1.1rem;">
+                            <i class="far fa-calendar-alt"></i> <span th:text="${#temporals.format(defense.defenseDate, 'EEEE, d MMMM yyyy')}">Monday, 12 June 2025</span><br>
+                            <i class="far fa-clock"></i> <span th:text="${#temporals.format(defense.defenseDate, 'HH:mm')}">14:00</span>
+                        </p>
+                    </div>
+                    <div style="flex: 1;">
+                        <label class="text-muted">Location</label>
+                        <p class="font-weight-bold" style="font-size: 1.1rem;">
+                            <i class="fas fa-map-marker-alt"></i> <span th:text="${defense.location}">Room 101, Building B</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="text-muted">Jury Members</label>
+                    <ul style="list-style: none; padding: 0; border: 1px solid var(--border); border-radius: 0.5rem;">
+                        <li style="padding: 0.75rem; border-bottom: 1px solid var(--border);" th:text="${defense.project.supervisor.firstName + ' ' + defense.project.supervisor.lastName + ' (Supervisor)'}">Supervisor</li>
+                        <li style="padding: 0.75rem; border-bottom: 1px solid var(--border);">Dr. Smith (President)</li>
+                        <li style="padding: 0.75rem;">Dr. Jones (Examiner)</li>
+                    </ul>
+                </div>
+                
+                <div class="mt-4">
+                    <a th:href="@{/admin/calendar}" class="btn btn-outline">Back to Calendar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

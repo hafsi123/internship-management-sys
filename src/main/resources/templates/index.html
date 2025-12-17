@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: header}">
+    <title>Internship Management</title>
+</head>
+<body>
+    <nav th:replace="~{layout :: navbar}"></nav>
+    <div class="container">
+        <div class="text-center mt-4 mb-4">
+            <div class="card bg-white p-4">
+                <h1 class="display-4" style="color: var(--primary); margin-bottom: 1rem;">Internship & PFE Management</h1>
+                <p class="text-muted" style="font-size: 1.2rem;">Welcome to the university platform for managing final year projects. Collaborate efficiently between students, supervisors, and administrators.</p>
+                
+                <div sec:authorize="!isAuthenticated()" class="mt-4">
+                    <a th:href="@{/login}" class="btn btn-primary" style="margin-right: 1rem;">Login</a>
+                    <a th:href="@{/register}" class="btn btn-outline">Create Account</a>
+                </div>
+                <div sec:authorize="isAuthenticated()" class="mt-4">
+                    <a th:href="@{/projects/search}" class="btn btn-primary">Browse Projects</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="flex justify-between mt-4">
+            <div class="card" style="flex: 1;">
+                <div class="card-header"><i class="fas fa-user-graduate"></i> For Students</div>
+                <p>Submit your topics, track validation status, and upload your deliverables.</p>
+            </div>
+            <div class="card" style="flex: 1;">
+                <div class="card-header"><i class="fas fa-chalkboard-teacher"></i> For Supervisors</div>
+                <p>Validate topics, track student progress, and grade projects.</p>
+            </div>
+            <div class="card" style="flex: 1;">
+                <div class="card-header"><i class="fas fa-cogs"></i> Administration</div>
+                <p>Manage users, roles, and oversee the entire process.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

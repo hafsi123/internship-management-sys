@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: header}"></head>
+<body>
+    <nav th:replace="~{layout :: navbar}"></nav>
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-inbox"></i> Inbox</h1>
+            <div>
+                <a th:href="@{/messages/schedule-meeting}" class="btn btn-success mr-2">
+                    <i class="fas fa-calendar-plus"></i> Schedule Meeting
+                </a>
+                <a th:href="@{/messages/compose}" class="btn btn-primary">
+                    <i class="fas fa-pen"></i> Compose
+                </a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>From</th>
+                                <th>Subject</th>
+                                <th>Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${#lists.isEmpty(messages)}">
+                                <td colspan="4" class="text-center text-muted py-4">No messages found.</td>
+                            </tr>
+                            <tr th:each="msg : ${messages}" th:classappend="${!msg.read ? 'font-weight-bold bg-light' : ''}">
+                                <td th:text="${msg.sender.email}">sender@example.com</td>
+                                <td>
+                                    <span th:if="${msg.attachment != null}"><i class="fas fa-paperclip"></i></span>
+                                    <span th:text="${msg.subject}">Subject</span>
+                                </td>
+                                <td th:text="${#temporals.format(msg.sentAt, 'dd/MM/yyyy HH:mm')}">Date</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-info" 
+                                            th:onclick="'toggleMessage(' + ${msg.id} + ')'">
+                                        Read
+                                    </button>
+                                </td>
+                            </tr>
+                            <!-- Message Content Row (Hidden by default) -->
+                            <tr th:each="msg : ${messages}" th:id="'msg-' + ${msg.id}" style="display: none;">
+                                <td colspan="4" class="bg-light p-4">
+                                    <p class="mb-2"><strong>Message:</strong></p>
+                                    <p th:text="${msg.content}" class="text-muted mb-4"></p>
+                                    
+                                    <div th:if="${msg.attachment != null}" class="mb-3">
+                                        <strong>Attachment:</strong>
+                                        <a th:href="@{'/download/' + ${msg.attachment.id}}" class="text-primary">
+                                            <i class="fas fa-file-download"></i> <span th:text="${msg.attachment.fileName}">file</span>
+                                        </a>
+                                    </div>
+
+                                    <div class="text-right">
+                                        <a th:href="@{/messages/compose(receiverEmail=${msg.sender.email})}" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-reply"></i> Reply
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleMessage(id) {
+            const contentRow = document.getElementById('msg-' + id);
+            if (contentRow.style.display === 'none') {
+                contentRow.style.display = 'table-row';
+            } else {
+                contentRow.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Planifier Soutenance</title>
+</head>
+<body>
+    <div th:replace="~{layout :: nav}"></div>
+    <div class="container">
+        <div class="row mt-4">
+            <div class="col-12">
+                <h1 class="display-4">Planifier une Soutenance</h1>
+                <hr class="my-4">
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6 offset-md-3">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Détails de la Soutenance</h5>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/defenses/schedule}" th:object="${defenseDto}" method="post">
+                            <input type="hidden" th:field="*{projectId}">
+                            
+                            <div class="mb-3">
+                                <label for="defenseDate" class="form-label">Date et Heure</label>
+                                <input type="datetime-local" class="form-control" id="defenseDate" th:field="*{defenseDate}" required>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="location" class="form-label">Lieu / Salle</label>
+                                <input type="text" class="form-control" id="location" th:field="*{location}" required placeholder="Ex: Salle C102">
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary">Confirmer la Planification</button>
+                                <a th:href="@{/admin/dashboard}" class="btn btn-outline-secondary">Annuler</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

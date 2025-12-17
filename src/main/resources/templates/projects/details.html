@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Détails du Projet</title>
+</head>
+<body>
+    <nav th:replace="~{layout :: navbar}"></nav>
+    <div class="container">
+        <div class="row mt-4">
+            <div class="col-12">
+                <h1 class="display-4" th:text="${project.title}">Titre du Projet</h1>
+                <hr class="my-4">
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Informations du Projet</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-sm-4"><strong>Étudiant:</strong></div>
+                            <div class="col-sm-8">
+                                <span th:text="${project.student.firstName + ' ' + project.student.lastName}">Nom Étudiant</span>
+                                (<span th:text="${project.student.email}">email@test.com</span>)
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-sm-4"><strong>Entreprise:</strong></div>
+                            <div class="col-sm-8">
+                                <span th:text="${project.company.name}">Nom Entreprise</span>
+                                <br>
+                                <small class="text-muted" th:text="${project.company.contactEmail}">contact@entreprise.com</small>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-sm-4"><strong>Statut:</strong></div>
+                            <div class="col-sm-8">
+                                <span class="badge" th:classappend="${project.status.name() == 'SUBMITTED'} ? 'bg-warning' : (${project.status.name() == 'VALIDATED'} ? 'bg-success' : 'bg-danger')" 
+                                      th:text="${project.status.displayName}">Soumis</span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3" th:if="${project.deadline}">
+                            <div class="col-sm-4"><strong>Deadline:</strong></div>
+                            <div class="col-sm-8 text-danger font-weight-bold">
+                                <span th:text="${#temporals.format(project.deadline, 'dd/MM/yyyy HH:mm')}">01/01/2024</span>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-sm-4"><strong>Description:</strong></div>
+                            <div class="col-sm-8">
+                                <p th:text="${project.description}">Description détaillée du projet...</p>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3" th:if="${project.technologies}">
+                            <div class="col-sm-4"><strong>Technologies:</strong></div>
+                            <div class="col-sm-8">
+                                <span class="badge bg-info me-1" th:each="tech : ${#strings.arraySplit(project.technologies, ',')}" th:text="${tech}">Java</span>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3" th:if="${!project.deliverables.isEmpty()}">
+                            <div class="col-sm-4"><strong>Fiche Descriptive:</strong></div>
+                            <div class="col-sm-8">
+                                <div th:each="del : ${project.deliverables}">
+                                    <a th:href="@{/projects/download/{id}(id=${del.id})}" class="btn btn-sm btn-outline-primary mb-1">
+                                        <i class="bi bi-download"></i> Télécharger <span th:text="${del.fileName}">file</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card" sec:authorize="hasRole('SUPERVISOR')">
+                    <div class="card-header">
+                        <h5>Actions de Supervision</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <form th:action="@{/projects/approve/{id}(id=${project.id})}" method="post" style="display: inline-block;">
+                                <button type="submit" class="btn btn-success w-100">Approuver le Projet</button>
+                            </form>
+                            <form th:action="@{/projects/reject/{id}(id=${project.id})}" method="post" style="display: inline-block;">
+                                <button type="submit" class="btn btn-danger w-100">Rejeter le Projet</button>
+                            </form>
+                        </div>
+                        <hr>
+                        <a th:href="@{/projects/assign/{id}(id=${project.id})}" class="btn btn-primary w-100">M'assigner ce projet</a>
+                    </div>
+                </div>
+                
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h5>Informations Complémentaires</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><small>Date de soumission: <span th:text="${#dates.format(project.submissionDate, 'dd/MM/yyyy')}">01/01/2024</span></small></p>
+                        <p><small>Dernière modification: <span th:text="${#dates.format(project.lastModifiedDate, 'dd/MM/yyyy')}">01/01/2024</span></small></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-4">
+            <div class="col-12">
+                <a th:href="@{/projects/search}" class="btn btn-secondary">Retour à la liste</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

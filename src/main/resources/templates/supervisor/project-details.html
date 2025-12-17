@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: header}"></head>
+<body>
+    <nav th:replace="~{layout :: navbar}"></nav>
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-tasks"></i> Project Management</h1>
+            <a th:href="@{/supervisor/projects}" class="btn btn-outline">
+                <i class="fas fa-arrow-left"></i> Back to List
+            </a>
+        </div>
+
+        <div class="row">
+            <div class="col-md-8">
+                <!-- Project Details Card -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h3 class="m-0" th:text="${project.title}">Project Title</h3>
+                        <span class="badge" 
+                              th:classappend="${project.status.name() == 'VALIDATED' ? 'badge-success' : (project.status.name() == 'REJECTED' ? 'badge-danger' : 'badge-warning')}"
+                              th:text="${project.status}">STATUS</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-4" th:if="${project.deadline}">
+                            <h6 class="text-danger"><i class="fas fa-clock"></i> Deadline</h6>
+                            <p class="h5" th:text="${#temporals.format(project.deadline, 'dd MMMM yyyy HH:mm')}">01 Jan 2024</p>
+                        </div>
+
+                        <h5>Description</h5>
+                        <p th:text="${project.description}">Description...</p>
+                        
+                        <h5 class="mt-4">Technologies</h5>
+                        <p>
+                            <span th:each="tech : ${#strings.arraySplit(project.technologies, ',')}" 
+                                  class="badge badge-info mr-2" 
+                                  style="background-color: var(--primary); color: white; padding: 5px 10px; border-radius: 15px;"
+                                  th:text="${tech.trim()}">Java</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Deliverables Card -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h4><i class="fas fa-file-alt"></i> Deliverables</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>File</th>
+                                        <th>Type</th>
+                                        <th>Date</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:if="${#lists.isEmpty(project.deliverables)}">
+                                        <td colspan="4" class="text-center text-muted">No deliverables uploaded yet.</td>
+                                    </tr>
+                                    <tr th:each="file : ${project.deliverables}">
+                                        <td>
+                                            <i class="fas fa-file" style="color: var(--text);"></i>
+                                            <span th:text="${file.fileName}">file.pdf</span>
+                                        </td>
+                                        <td th:text="${file.type}">Report</td>
+                                        <td th:text="${#temporals.format(file.uploadDate, 'dd-MM-yyyy HH:mm')}">Date</td>
+                                        <td>
+                                            <a th:href="@{'/download/' + ${file.id}}" class="btn btn-sm btn-outline">
+                                                <i class="fas fa-download"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <!-- Actions Card -->
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h4><i class="fas fa-cogs"></i> Actions</h4>
+                    </div>
+                    <div class="card-body">
+                        <!-- Validation Actions -->
+                        <div th:if="${project.status.name() == 'SUBMITTED'}">
+                            <p class="text-muted">This project is pending validation.</p>
+                            <div class="d-flex justify-content-between">
+                                <form th:action="@{'/supervisor/projects/' + ${project.id} + '/approve'}" method="post" style="width: 48%;">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    <button type="submit" class="btn btn-success w-100">
+                                        <i class="fas fa-check"></i> Approve
+                                    </button>
+                                </form>
+                                <form th:action="@{'/supervisor/projects/' + ${project.id} + '/reject'}" method="post" style="width: 48%;">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    <button type="submit" class="btn btn-danger w-100">
+                                        <i class="fas fa-times"></i> Reject
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Start Project -->
+                        <div th:if="${project.status.name() == 'VALIDATED'}" class="mt-3">
+                            <form th:action="@{'/supervisor/projects/' + ${project.id} + '/start'}" method="post">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fas fa-play"></i> Start Project
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Mark Defended -->
+                        <div th:if="${project.status.name() == 'DEFENSE_SCHEDULED'}" class="mt-3">
+                            <form th:action="@{'/supervisor/projects/' + ${project.id} + '/defended'}" method="post">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                <button type="submit" class="btn btn-info w-100 text-white">
+                                    <i class="fas fa-gavel"></i> Mark as Defended
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Deadline Setting -->
+                        <div th:if="${project.status.name() == 'VALIDATED' or project.status.name() == 'IN_PROGRESS'}" class="mt-4">
+                            <h5>Set Deadline</h5>
+                            <form th:action="@{'/supervisor/projects/' + ${project.id} + '/deadline'}" method="post">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                <div class="mb-2">
+                                    <input type="datetime-local" name="deadline" class="form-control" required 
+                                           th:value="${project.deadline}">
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fas fa-calendar-alt"></i> Update Deadline
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Grading Action -->
+                        <div th:if="${project.status.name() == 'DEFENDED'}" class="mt-3">
+                            <h5>Final Grading & Feedback</h5>
+                            <button type="button" id="evaluateBtn" class="btn btn-success w-100 mt-3">
+                                <i class="fas fa-check-double"></i> Evaluate Project
+                            </button>
+                        </div>
+
+                        <!-- Completed Project Info & Update -->
+                        <div th:if="${project.status.name() == 'COMPLETED'}" class="mt-3">
+                            <h5>Project Evaluation</h5>
+                            <div class="alert alert-success">
+                                <strong>Grade:</strong> <span th:text="${project.grade}">0</span>/20<br>
+                                <hr>
+                                <strong>Feedback:</strong><br>
+                                <span th:text="${project.feedback}">Feedback...</span>
+                            </div>
+                            <button type="button" id="evaluateBtn" class="btn btn-outline-primary w-100 mt-2">
+                                <i class="fas fa-edit"></i> Update Evaluation
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Student Info Card -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h4><i class="fas fa-user-graduate"></i> Student</h4>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Name:</strong> <span th:text="${project.student.firstName + ' ' + project.student.lastName}">Name</span></p>
+                        <p><strong>Email:</strong> <a th:href="'mailto:' + ${project.student.email}" th:text="${project.student.email}">email</a></p>
+                        <p><strong>ID:</strong> <span th:text="${project.student.studentId}">12345</span></p>
+                    </div>
+                </div>
+
+                <!-- Company Info Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h4><i class="fas fa-building"></i> Company</h4>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Name:</strong> <span th:text="${project.company.name}">Company</span></p>
+                        <p><strong>Email:</strong> <a th:href="'mailto:' + ${project.company.contactEmail}" th:text="${project.company.contactEmail}">email</a></p>
+                        <p><strong>Address:</strong> <span th:text="${project.company.address}">Address</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Evaluation Modal -->
+    <div id="evaluationModal" class="modal">
+        <div class="modal-content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="m-0">Evaluate Project</h3>
+                <span class="close">&times;</span>
+            </div>
+            <form th:action="@{'/supervisor/projects/' + ${project.id} + '/grade'}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <div class="form-group">
+                    <label for="grade">Grade (0-20)</label>
+                    <input type="number" id="grade" name="grade" class="form-control" 
+                           min="0" max="20" step="0.5" 
+                           th:value="${project.grade}" required>
+                </div>
+                <div class="form-group mt-2">
+                    <label for="feedback">Feedback & Improvements</label>
+                    <textarea id="feedback" name="feedback" class="form-control" rows="4" 
+                              placeholder="Enter detailed feedback and improvements..." th:text="${project.feedback}"></textarea>
+                </div>
+                <div class="mt-4 text-right" style="text-align: right;">
+                    <button type="button" id="closeModalBtn" class="btn btn-outline mr-2">Cancel</button>
+                    <button type="submit" class="btn btn-success">Submit Evaluation</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <style>
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            overflow: auto; 
+            background-color: rgba(0,0,0,0.5); 
+            backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 10% auto; 
+            padding: 2rem;
+            border: 1px solid #888;
+            width: 90%; 
+            max-width: 600px;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            animation: modalFadeIn 0.3s;
+        }
+        @keyframes modalFadeIn {
+            from {opacity: 0; transform: translateY(-20px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+        .close {
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .close:hover,
+        .close:focus {
+            color: #000;
+            text-decoration: none;
+            cursor: pointer;
+        }
+    </style>
+
+    <script>
+        // Get the modal
+        var modal = document.getElementById("evaluationModal");
+        
+        // Get the button that opens the modal
+        var btn = document.getElementById("evaluateBtn");
+        
+        // Get the <span> element that closes the modal
+        var span = document.getElementsByClassName("close")[0];
+        
+        // Get the cancel button
+        var closeBtn = document.getElementById("closeModalBtn");
+        
+        // When the user clicks the button, open the modal 
+        if(btn) {
+            btn.onclick = function() {
+                modal.style.display = "block";
+            }
+        }
+        
+        // When the user clicks on <span> (x), close the modal
+        span.onclick = function() {
+            modal.style.display = "none";
+        }
+        
+        // When the user clicks on cancel, close the modal
+        closeBtn.onclick = function() {
+            modal.style.display = "none";
+        }
+        
+        // When the user clicks anywhere outside of the modal, close it
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>
